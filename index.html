@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для тебя ♡</title>
+<style>
+  :root {
+    --ink: #43566b;
+    --muted: #71869a;
+    --blue: #dcebf5;
+    --blue-deep: #9dbbd2;
+    --paper: rgba(255,255,255,.88);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow-x: hidden;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255,255,255,.95), transparent 27%),
+      radial-gradient(circle at 85% 20%, rgba(211,231,244,.8), transparent 30%),
+      linear-gradient(145deg, #f8fcff, #e7f2f9 55%, #f5faff);
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .flake {
+    position: absolute; top: -20px; color: white; opacity: .8;
+    text-shadow: 0 0 8px rgba(143,180,207,.55);
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translate3d(35px, 110vh, 0) rotate(220deg); } }
+  main {
+    position: relative; z-index: 1; width: min(680px, calc(100% - 32px));
+    margin: 0 auto; min-height: 100vh; display: grid; place-items: center;
+    padding: 42px 0;
+  }
+  .card {
+    width: 100%; padding: clamp(26px, 6vw, 52px);
+    border: 1px solid rgba(255,255,255,.95); border-radius: 28px;
+    background: var(--paper); box-shadow: 0 22px 70px rgba(111,148,176,.16);
+    text-align: center; backdrop-filter: blur(12px);
+  }
+  .tiny { letter-spacing: .22em; text-transform: uppercase; font: 11px Arial, sans-serif; color: #8aa4b9; }
+  h1 { font-size: clamp(34px, 7vw, 54px); font-weight: normal; margin: 15px 0 12px; }
+  h2 { font-size: clamp(25px, 5vw, 34px); font-weight: normal; margin: 8px 0 18px; }
+  p { font-size: 17px; line-height: 1.8; color: #5c7084; }
+  .intro { max-width: 440px; margin: 0 auto 28px; }
+  .envelopes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 30px 0 10px; }
+  .env {
+    border: 1px solid #d8e7f1; border-radius: 18px; padding: 18px 8px 15px;
+    background: linear-gradient(160deg, #fff, #f0f7fc); color: var(--ink);
+    cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s;
+    font: inherit; min-height: 130px;
+  }
+  .env:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(111,148,176,.15); border-color: #abc8dd; }
+  .env:disabled { opacity: .55; cursor: default; transform: none; }
+  .env .icon { display: block; font-size: 36px; margin-bottom: 10px; }
+  .env small { display: block; font: 11px Arial, sans-serif; color: #839caf; margin-top: 5px; }
+  .letter {
+    display: none; margin: 24px auto 0; padding: 24px;
+    background: #fbfdff; border: 1px solid #e1edf5; border-radius: 20px;
+    text-align: left; animation: appear .45s ease both;
+  }
+  .letter.show { display: block; }
+  .letter p { white-space: pre-line; margin: 0; }
+  @keyframes appear { from {opacity:0; transform:translateY(10px)} to {opacity:1; transform:translateY(0)} }
+  .next, .restart {
+    border: 0; border-radius: 999px; padding: 13px 24px; margin-top: 24px;
+    background: #dcebf5; color: #48647c; cursor: pointer; font: 14px Arial, sans-serif;
+    transition: background .2s, transform .2s;
+  }
+  .next:hover, .restart:hover { background: #c9dfed; transform: translateY(-2px); }
+  .hidden { display: none !important; }
+  .heart { color: #c58fa4; font-size: 22px; }
+  .final-note { font-size: 19px; line-height: 1.9; }
+  footer { margin-top: 28px; font: 11px Arial, sans-serif; letter-spacing: .08em; color: #9aafbf; }
+  @media (max-width: 460px) {
+    .envelopes { gap: 7px; }
+    .env { min-height: 118px; font-size: 13px; }
+    .env .icon { font-size: 30px; }
+    .letter { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+  <section class="card" id="start">
+    <div class="tiny">маленькое кое-что для тебя</div>
+    <h1>Для тебя <span class="heart">♡</span></h1>
+    <p class="intro">В этот Новый год мне захотелось подготовить для тебя кое-что особенное.<br>Здесь есть несколько маленьких посланий — открывай их по порядку.</p>
+    <button class="next" id="begin">Открыть первое послание</button>
+    <footer>С теплом, от меня</footer>
+  </section>
+
+  <section class="card hidden" id="letters">
+    <div class="tiny">несколько слов для тебя</div>
+    <h2>Три маленьких конверта</h2>
+    <p class="intro">Каждый из них — о чём-то, что мне давно хотелось сказать.</p>
+    <div class="envelopes">
+      <button class="env" data-letter="0"><span class="icon">✉</span>Первый<small>поздравление</small></button>
+      <button class="env" data-letter="1" disabled><span class="icon">✉</span>Второй<small>о тебе</small></button>
+      <button class="env" data-letter="2" disabled><span class="icon">✉</span>Третий<small>самое важное</small></button>
+    </div>
+    <div class="letter" id="letter"><p id="letterText"></p></div>
+    <button class="next hidden" id="continue">Дальше</button>
+    <footer>♡</footer>
+  </section>
+
+  <section class="card hidden" id="ending">
+    <div class="tiny">и напоследок</div>
+    <h2>Это ещё не всё ♡</h2>
+    <p class="final-note">Самое важное я оставил для нашей маленькой встречи.<br><br>Загляни в наш мир Minecraft — там тебя ждёт последний сюрприз.</p>
+    <p>С Новым годом. Пусть этот год будет добрым к тебе.</p>
+    <div class="heart">❄ ♡ ❄</div>
+    <footer>это послание — только для тебя</footer>
+  </section>
+</main>
+
+<script>
+const messages = [
+`С Новым годом! ♡
+
+Желаю тебе побольше счастливых моментов, спокойствия, искренних улыбок и людей рядом, с которыми можно быть собой.
+
+Пусть в новом году у тебя получится всё, о чём ты мечтаешь. И пусть поводов радоваться будет намного больше, чем поводов грустить.`,
+`Я правда очень рад, что мы познакомились.
+
+Мне нравится наше общение, наши разговоры и даже самые обычные моменты, которыми мы делимся. Ты стала для меня очень дорогим человеком, и я ценю то, что ты есть в моей жизни.
+
+Возможно, я не всегда умею это показывать, но наше общение для меня много значит.`,
+`Есть кое-что, что я хотел бы сказать тебе лично.
+
+Не хочу писать это здесь — мне кажется, для таких слов есть место получше.
+
+Я приготовил для тебя ещё один маленький сюрприз. Загляни в наш мир Minecraft.
+
+Там тебя кое-что ждёт. ♡`
+];
+
+let opened = 0;
+const start = document.getElementById('start');
+const letters = document.getElementById('letters');
+const ending = document.getElementById('ending');
+const letter = document.getElementById('letter');
+const letterText = document.getElementById('letterText');
+const continueBtn = document.getElementById('continue');
+const envs = [...document.querySelectorAll('.env')];
+
+document.getElementById('begin').addEventListener('click', () => {
+  start.classList.add('hidden');
+  letters.classList.remove('hidden');
+});
+envs.forEach((btn, index) => {
+  btn.addEventListener('click', () => {
+    if (index !== opened) return;
+    letterText.textContent = messages[index];
+    letter.classList.remove('show');
+    void letter.offsetWidth;
+    letter.classList.add('show');
+    btn.disabled = true;
+    opened++;
+    if (opened < 3) envs[opened].disabled = false;
+    continueBtn.classList.toggle('hidden', opened !== 3);
+  });
+});
+continueBtn.addEventListener('click', () => {
+  letters.classList.add('hidden');
+  ending.classList.remove('hidden');
+});
+
+const snow = document.getElementById('snow');
+for (let i = 0; i < 38; i++) {
+  const f = document.createElement('span');
+  f.className = 'flake';
+  f.textContent = Math.random() > .5 ? '❄' : '·';
+  f.style.left = Math.random() * 100 + '%';
+  f.style.animationDuration = (8 + Math.random() * 13) + 's';
+  f.style.animationDelay = (-Math.random() * 18) + 's';
+  f.style.fontSize = (9 + Math.random() * 12) + 'px';
+  snow.appendChild(f);
+}
+</script>
+</body>
+</html>
